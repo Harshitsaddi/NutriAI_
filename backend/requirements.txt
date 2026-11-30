@@ -1,4 +1,3 @@
-
 fastapi
 uvicorn[standard]
 sqlalchemy
@@ -6,6 +5,7 @@ psycopg2-binary
 python-dotenv
 pydantic[email]
 passlib[bcrypt]
+bcrypt<5
 python-jose[cryptography]
 python-multipart
-Pillow
+google-genai

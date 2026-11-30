@@ -1,25 +1,23 @@
 
-import os
-from pathlib import Path
+from typing import Literal
 
-from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
 
-# Load environment variables from backend/.env
-BACKEND_DIR = Path(__file__).resolve().parents[2]
-load_dotenv(BACKEND_DIR / ".env")
+from app import config
+from app.auth import get_current_user
+from app.models import User
 
-API_KEY = os.getenv("GEMINI_API_KEY")
-MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+API_KEY = config.GEMINI_API_KEY
+MODEL_NAME = config.GEMINI_MODEL
 
 router = APIRouter(prefix="/chatbot", tags=["NutriAI Chatbot"])
 
 
 class ChatMessage(BaseModel):
-    role: str
+    role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=4000)
 
 
@@ -53,12 +51,12 @@ Rules:
 
 
 @router.post("/message")
-def send_chat_message(request: ChatRequest):
+def send_chat_message(request: ChatRequest, user: User = Depends(get_current_user)):
 
     if not API_KEY:
         raise HTTPException(
             status_code=500,
-            detail="Gemini API key is missing. Check backend/.env"
+            detail="Chatbot is not configured. Set GEMINI_API_KEY in backend/.env"
         )
 
     try:

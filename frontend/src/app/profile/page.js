@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch, getSavedUser } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -41,9 +43,7 @@ export default function ProfilePage() {
   useEffect(() => {
     async function loadProfile() {
       try {
-        const savedUser = JSON.parse(
-          sessionStorage.getItem("nutriai_user") || "null"
-        );
+        const savedUser = getSavedUser();
 
         if (!savedUser?.id) {
           setError("Please log in to view your nutrition profile.");
@@ -52,8 +52,7 @@ export default function ProfilePage() {
 
         setUser(savedUser);
 
-        const response = await fetch(
-          `http://127.0.0.1:8000/profile/${savedUser.id}`
+        const response = await apiFetch("/profile/"
         );
 
         const data = await response.json();
@@ -137,10 +136,10 @@ export default function ProfilePage() {
       };
 
       const url = existingProfile
-        ? `http://127.0.0.1:8000/profile/${user.id}`
-        : `http://127.0.0.1:8000/profile/?user_id=${user.id}`;
+        ? "/profile/"
+        : `/profile/`;
 
-      const response = await fetch(url, {
+      const response = await apiFetch(url, {
         method: existingProfile ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",

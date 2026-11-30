@@ -1,6 +1,8 @@
 
 "use client";
 
+import { apiFetch, saveSession } from "@/lib/api";
+
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -20,8 +22,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        "http://127.0.0.1:8000/auth/login",
+      const response = await apiFetch("/auth/login",
         {
           method: "POST",
           headers: {
@@ -44,12 +45,7 @@ export default function LoginPage() {
         );
       }
 
-      // Temporary client-side login state.
-      // We'll implement secure token-based sessions next.
-      sessionStorage.setItem(
-        "nutriai_user",
-        JSON.stringify(data.user)
-      );
+      saveSession(data);
 
       router.push("/");
 
@@ -116,7 +112,7 @@ export default function LoginPage() {
         </form>
 
         <p className="auth-switch">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/register">Create account</Link>
         </p>
 

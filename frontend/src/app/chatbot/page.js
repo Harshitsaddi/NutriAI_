@@ -1,11 +1,12 @@
 
 "use client";
 
+import { apiFetch } from "@/lib/api";
+
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import Link from "next/link";
 
-const API = "http://127.0.0.1:8000";
 const STORAGE_KEY = "nutriai_chat_history";
 
 const suggestions = [
@@ -25,6 +26,8 @@ export default function ChatbotPage() {
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
+      // Restore the chat from this browser session (intentional sync on mount)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setMessages(JSON.parse(saved));
     } catch {
       sessionStorage.removeItem(STORAGE_KEY);
@@ -57,7 +60,7 @@ export default function ChatbotPage() {
     setError("");
 
     try {
-      const response = await fetch(`${API}/chatbot/message`, {
+      const response = await apiFetch(`/chatbot/message`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -131,7 +134,7 @@ export default function ChatbotPage() {
 
                 <p style={styles.welcomeText}>
                   Ask me anything about nutrition, calories, healthy eating
-                  and meal planning. Let's work towards your health goals!
+                  and meal planning. Let&apos;s work towards your health goals!
                 </p>
 
                 <h3 style={styles.suggestionHeading}>Try asking me</h3>

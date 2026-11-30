@@ -1,10 +1,11 @@
 
 "use client";
 
+import { apiFetch, getSavedUser, localDate } from "@/lib/api";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
-const API = "http://127.0.0.1:8000";
 
 const mealTypes = ["Breakfast", "Lunch", "Snacks", "Dinner"];
 
@@ -42,23 +43,25 @@ export default function FoodDiaryPage() {
   const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    const savedUser = JSON.parse(
-      sessionStorage.getItem("nutriai_user") || "null"
-    );
+    const savedUser = getSavedUser();
 
     if (!savedUser?.id) {
+      // Mount-time session check (intentional)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setError("Please log in to use your Food Diary.");
       setLoading(false);
       return;
     }
 
     setUser(savedUser);
-    loadMeals(savedUser.id);
+    loadMeals();
   }, []);
 
   useEffect(() => {
     const term = search.trim();
 
+    // Reset the picker whenever the search text changes (intentional)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedFood(null);
     setQuantity("");
     setManualOpen(false);
@@ -75,8 +78,7 @@ export default function FoodDiaryPage() {
       setSearching(true);
 
       try {
-        const response = await fetch(
-          `${API}/foods/search?q=${encodeURIComponent(term)}`,
+        const response = await apiFetch(`/foods/search?q=${encodeURIComponent(term)}`,
           { signal: controller.signal }
         );
 
@@ -104,10 +106,9 @@ export default function FoodDiaryPage() {
     };
   }, [search]);
 
-  async function loadMeals(userId) {
+  async function loadMeals() {
     try {
-      const response = await fetch(
-        `${API}/food-logs/?user_id=${userId}`
+      const response = await apiFetch(`/food-logs/`
       );
 
       const data = await response.json();
@@ -160,12 +161,11 @@ export default function FoodDiaryPage() {
     setSuccess("");
 
     try {
-      const response = await fetch(
-        `${API}/food-logs/?user_id=${user.id}`,
+      const response = await apiFetch(`/food-logs/`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(foodData),
+          body: JSON.stringify({ ...foodData, log_date: localDate() }),
         }
       );
 
@@ -186,7 +186,7 @@ export default function FoodDiaryPage() {
       setManualOpen(false);
 
       setSuccess("Food added successfully to your diary!");
-      await loadMeals(user.id);
+      await loadMeals();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -270,8 +270,7 @@ export default function FoodDiaryPage() {
     setSuccess("");
 
     try {
-      const response = await fetch(
-        `${API}/food-logs/${editingId}?user_id=${user.id}`,
+      const response = await apiFetch(`/food-logs/${editingId}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -299,7 +298,7 @@ export default function FoodDiaryPage() {
 
       setEditingId(null);
       setSuccess("Food entry updated successfully!");
-      await loadMeals(user.id);
+      await loadMeals();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -313,8 +312,7 @@ export default function FoodDiaryPage() {
     if (!window.confirm("Delete this food entry?")) return;
 
     try {
-      const response = await fetch(
-        `${API}/food-logs/${foodId}?user_id=${user.id}`,
+      const response = await apiFetch(`/food-logs/${foodId}`,
         { method: "DELETE" }
       );
 
@@ -326,7 +324,7 @@ export default function FoodDiaryPage() {
 
       if (editingId === foodId) setEditingId(null);
 
-      await loadMeals(user.id);
+      await loadMeals();
       setSuccess("Food entry deleted.");
     } catch (err) {
       setError(err.message);
@@ -750,7 +748,7 @@ export default function FoodDiaryPage() {
         </section>
 
         <section className="profile-results">
-          <h2>Today's Meals</h2>
+          <h2>Today&apos;s Meals</h2>
 
           {loading ? (
             <p>Loading your meals...</p>

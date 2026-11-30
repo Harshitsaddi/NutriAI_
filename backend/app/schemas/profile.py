@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 
 
@@ -32,5 +32,4 @@ class NutritionProfileResponse(BaseModel):
     daily_carbs_target: Optional[float] = None
     daily_fat_target: Optional[float] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

@@ -1,18 +1,18 @@
-
 from datetime import date, datetime
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class FoodLogCreate(BaseModel):
     food_name: str = Field(min_length=1, max_length=150)
-    meal_type: str
+    meal_type: str = Field(min_length=1, max_length=30)
     quantity_grams: float = Field(gt=0)
     calories: float = Field(ge=0)
     protein: float = Field(ge=0)
     carbohydrates: float = Field(ge=0)
     fat: float = Field(ge=0)
+    log_date: Optional[date] = None
 
 
 class FoodLogResponse(BaseModel):
@@ -28,5 +28,4 @@ class FoodLogResponse(BaseModel):
     logged_at: Optional[datetime] = None
     log_date: Optional[date] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

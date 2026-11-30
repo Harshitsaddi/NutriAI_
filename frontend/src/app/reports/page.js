@@ -1,10 +1,11 @@
 
 "use client";
 
+import { apiFetch, getSavedUser, recentRangeQuery } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-const API = "http://127.0.0.1:8000";
 
 export default function ReportsPage() {
   const [logs, setLogs] = useState([]);
@@ -15,18 +16,14 @@ export default function ReportsPage() {
   useEffect(() => {
     async function loadReports() {
       try {
-        const user = JSON.parse(
-          sessionStorage.getItem("nutriai_user") || "null"
-        );
+        const user = getSavedUser();
 
         if (!user?.id) {
           setError("Please log in to view your reports.");
           return;
         }
 
-        const response = await fetch(
-          `${API}/food-logs/?user_id=${user.id}`
-        );
+        const response = await apiFetch(`/food-logs/?${recentRangeQuery(30)}`);
 
         const data = await response.json();
 

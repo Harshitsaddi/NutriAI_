@@ -1,6 +1,8 @@
 
 "use client";
 
+import { apiFetch, getSavedUser } from "@/lib/api";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -35,9 +37,7 @@ export default function Home() {
   useEffect(() => {
     async function loadDashboard() {
       try {
-        const savedUser = JSON.parse(
-          sessionStorage.getItem("nutriai_user") || "null"
-        );
+        const savedUser = getSavedUser();
 
         if (!savedUser?.id) {
           setError("Please log in to view your dashboard.");
@@ -46,8 +46,7 @@ export default function Home() {
 
         setUser(savedUser);
 
-        const response = await fetch(
-          `http://127.0.0.1:8000/profile/${savedUser.id}`
+        const response = await apiFetch("/profile/"
         );
 
         const data = await response.json();
@@ -176,7 +175,7 @@ export default function Home() {
           </div>
 
           <div className="topbar-right">
-            <span className="today-label">📅 Today's Overview</span>
+            <span className="today-label">📅 Today&apos;s Overview</span>
             <div className="avatar top-avatar">
               {user?.full_name?.charAt(0)?.toUpperCase() || "U"}
             </div>
@@ -187,7 +186,7 @@ export default function Home() {
           <div>
             <p className="welcome-small">WELCOME TO NUTRIAI</p>
             <h2>Hello, {user?.full_name?.split(" ")[0]}! 👋</h2>
-            <p>Let's make today a healthier day.</p>
+            <p>Let&apos;s make today a healthier day.</p>
           </div>
           <div className="welcome-decoration">🌿</div>
         </div>
@@ -262,7 +261,7 @@ export default function Home() {
           <section className="panel">
             <div className="section-heading">
               <div>
-                <h2>Today's Meals</h2>
+                <h2>Today&apos;s Meals</h2>
                 <p>Your daily meal summary</p>
               </div>
               <Link href="/food-diary" className="text-link">
